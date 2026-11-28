@@ -8,7 +8,7 @@ import type { SportsBoard } from '@/lib/sports';
 
 /**
  * The head and hero of the sports page, after the ScoreHub layout
- * (`scorehub/index.htm`): the brand bar with its section links, the strip of
+ * (`public/scorehub/index.htm`): the brand bar with its section links, the strip of
  * sports, and the hero with its headline, two buttons, four figures and the
  * featured match.
  *
@@ -32,7 +32,7 @@ import type { SportsBoard } from '@/lib/sports';
  */
 
 /**
- * The accent. ScoreHub's own page (`scorehub/style.css`) uses a green; on the
+ * The accent. ScoreHub's own page (`public/scorehub/style.css`) uses a green; on the
  * board this panel wears the player page's palette with the rest of the page,
  * so the accent is that palette's fuchsia and the panel is its violet-black.
  */

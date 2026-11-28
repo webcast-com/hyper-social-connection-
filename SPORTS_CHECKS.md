@@ -984,7 +984,7 @@ Not verified: the real image, for the same reason as the videos.
 ## The sports page's head and hero (from ScoreHub)
 
 `/sports` opens with the head and hero of the ScoreHub layout
-(`scorehub/index.htm`): the brand bar with its section links, the strip of
+(`public/scorehub/index.htm`): the brand bar with its section links, the strip of
 sports, and the hero with the headline "Every Score. Every Moment.", two
 buttons, four figures and the featured match on the right. It is one component,
 `src/components/SportsScoreHero.tsx`, rendered by `SportsBoard.tsx` on the main
