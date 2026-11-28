@@ -18,7 +18,6 @@ import { groupHref, profileHref } from '@/lib/social-href';
 import { ArrowRight, Clapperboard, Compass, Radio, Users, Sparkles, Target, Trophy } from 'lucide-react';
 import SportsMatchCentre from '@/components/SportsMatchCentre';
 import SportsLeadersBoard from '@/components/SportsLeadersBoard';
-import LiveStreamToast from '@/components/LiveStreamToast';
 import SponsorBanners from '@/components/SponsorBanners';
 import { sponsorBannerFor } from '@/lib/sponsor-banners';
 import SportsLeadersRail from '@/components/SportsLeadersRail';
@@ -1096,10 +1095,11 @@ export default async function Home() {
         </div>
       </aside>
 
-      {/* A small floating card naming one match that can be watched now. It
-          reads its own data after the page has loaded, so it costs this render
-          nothing, and shows nothing when there is nothing to watch. */}
-      <LiveStreamToast />
+      {/* The floating live-stream card (`LiveStreamToast`) is held off: it is
+          not mounted, so it cannot pop up over the homepage. The component and
+          its picker (`src/lib/stream-toast.ts`) are kept, and mounting it again
+          is this one line. There is still a way to watch now: the Live streams
+          link in the rail and the live-stream screen itself. */}
     </div>
     </HomeLeagueFilterProvider>
   );

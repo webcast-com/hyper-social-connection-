@@ -854,6 +854,11 @@ free endpoints: `matches` (fixtures that have a stream, by league), `detail`
 
 ### The homepage's floating live-stream card
 
+> **Held off.** The card is no longer mounted on the homepage (`page.tsx` has
+> the one line commented out), so it does not pop up over it. The component,
+> its picker and its tests are kept, and mounting it again is a one-line
+> change. The rest of this section describes what the card does when mounted.
+
 `src/components/LiveStreamToast.tsx`, mounted on the homepage only. A small card
 in the bottom-right corner (above the tab bar on a phone) names one match that
 can be watched now — in play, or starting within 30 minutes — stays 8 seconds,
