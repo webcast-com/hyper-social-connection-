@@ -301,6 +301,7 @@ body:has(.sx-shell) .app-main {
 .sx-clips__button.is-active .sx-clips__play { background: var(--sx-accent); color: #fff; }
 /* The clip in the stage: letterboxed, never cropped. */
 .sx-player__clip { object-fit: contain; }
+.sx-player__muted { font-size: 11px; color: var(--sx-soft); white-space: nowrap; border: 1px solid var(--sx-line); border-radius: 999px; padding: 2px 8px; }
 .sx-player__now--clip { flex: 1 1 auto; color: var(--sx-text); }
 
 /* ---- tablets: the rail moves beside the centre ------------------------- */

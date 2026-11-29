@@ -9,7 +9,7 @@ import type { SportsEvent } from '@/lib/sports';
 
 /**
  * The featured match in the hero of `/sports`, drawn as the card in the hero of
- * the ScoreHub layout (`.featured-match` in `scorehub/index.htm`): the
+ * the ScoreHub layout (`.featured-match` in `public/scorehub/index.htm`): the
  * competition and a red "LIVE" with the clock across the top, a shield-shaped
  * crest either side of a large scoreline, a line of facts, a wide fuchsia bar at
  * the foot, and a row of dots under the card for the other matches in play.

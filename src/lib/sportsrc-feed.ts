@@ -199,10 +199,14 @@ async function cached<T>(
   return task;
 }
 
-/** The sports SportSRC lists. Needs no key; falls back to football alone. */
+/**
+ * The sports SportSRC lists. Needs no key, but the key is sent when one is set:
+ * an account whose plan carries more categories is then told about them, and a
+ * keyless deployment still gets the football-only fallback.
+ */
 export async function getStreamSports(options: SportsrcOptions = {}): Promise<StreamSport[]> {
   return cached<StreamSport[]>('sports', SPORTS_TTL_MS, options, async () => {
-    const outcome = await request({ type: 'sports' }, '', options);
+    const outcome = await request({ type: 'sports' }, options.apiKey ?? sportsrcKey(), options);
     return { ok: outcome.state === 'ok', value: parseStreamSports(outcome.payload) };
   }, (value) => value);
 }

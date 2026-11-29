@@ -3,17 +3,17 @@ import './stream.css';
 import SportsStreamDashboard, { type StreamHighlightItem, type StreamNewsItem } from '@/components/SportsStreamDashboard';
 import { getPageMetadata } from '@/lib/seo';
 import { getViewer } from '@/lib/viewer';
-import { getStreamBoardForRender } from '@/lib/sportsrc-feed';
+import { streamBoardForRender, streamSportFor } from '@/lib/stream-providers';
 import { getSportsVideoNewsForRender } from '@/lib/espn-video-news-feed';
 import { getHighlightsBoardForRender } from '@/lib/highlights-board';
 import { clipHref, clockDuration } from '@/lib/highlight-clip';
-import { streamMatchId } from '@/lib/sportsrc';
+import { streamMatchId, streamSportId } from '@/lib/sportsrc';
 import { streamBroadcastsStructuredData } from '@/lib/stream-seo';
 import { getSiteUrl } from '@/lib/site-url';
 
 export const metadata: Metadata = getPageMetadata({
-  title: 'Live Football Streams',
-  description: 'Watch live football: the matches streaming now, upcoming and finished fixtures by league, with the latest sports news and match highlights alongside.',
+  title: 'Live Sports Streams — Football & Basketball',
+  description: 'Watch live football and basketball: matches streaming now, upcoming and finished fixtures by league, with the latest sports news and match highlights alongside.',
   path: '/sports/live',
 });
 
@@ -25,18 +25,25 @@ const HIGHLIGHT_ITEMS = 4;
 
 /**
  * The live-stream dashboard. Three independent reads, started together so the
- * slowest sets the wait: SportSRC's streamed fixtures, the league video news the
- * home feed already shows, and the stored match highlights. Each has its own
- * time budget and resolves to "nothing" rather than failing the page.
+ * slowest sets the wait: the streamed fixtures (SportSRC for football, YouTube
+ * for basketball), the league video news the home feed already shows, and the
+ * stored match highlights. Each has its own time budget and resolves to
+ * "nothing" rather than failing the page.
  */
 export default async function SportsLivePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   // `?match=<id>`: the homepage's floating card links to one match. Anything
   // that is not a SportSRC id is ignored and the page opens as usual.
-  const asked = (await searchParams).match;
-  const initialMatchId = streamMatchId(Array.isArray(asked) ? asked[0] : asked);
+  const initialMatchId = streamMatchId(first(params.match));
+  // `?sport=<id>`: a link to one category. It is settled against the sports on
+  // offer (SportSRC for football, YouTube for basketball), so one nobody carries
+  // opens the football screen instead of costing a request.
+  const askedSport = streamSportId(first(params.sport));
+  const initialSport = askedSport ? await streamSportFor(askedSport) : null;
   const [viewer, board, newsBoard, highlightsBoard] = await Promise.all([
     getViewer().catch(() => null),
-    getStreamBoardForRender(),
+    streamBoardForRender(initialSport ? { sport: initialSport } : {}),
     getSportsVideoNewsForRender(),
     getHighlightsBoardForRender(),
   ]);

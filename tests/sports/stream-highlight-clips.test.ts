@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { parseStreamDetail, parseStreamMatches, parseStreamSports, type StreamBoard } from '../../src/lib/sportsrc';
 import { BARCA_ID, detailPayload, matchesPayload, sportsPayload } from './sportsrc-fixture';
+import { AUTOPLAY_OFF_KEY } from '../../src/lib/stream-autoplay';
 
 /**
  * "Latest Highlights" on the live-stream page: pressing a clip plays it in the
@@ -62,6 +63,10 @@ async function mount() {
   const Dashboard = (await import('../../src/components/SportsStreamDashboard')).default;
   const act = (React as unknown as { act: (fn: () => Promise<void> | void) => Promise<void> }).act;
   dom.window.localStorage.clear();
+  // These tests read the click-to-play screen, so the visit has already pressed
+  // stop: nothing may start by itself in the middle of a test.
+  dom.window.sessionStorage.clear();
+  dom.window.sessionStorage.setItem(AUTOPLAY_OFF_KEY, '1');
   started.length = 0; scrolled.length = 0; narrow = false;
   playResult = () => Promise.resolve();
   const board = liveBoard();

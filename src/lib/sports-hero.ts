@@ -1,7 +1,7 @@
 /**
  * The figures in the sports page's hero.
  *
- * The hero is the one from the ScoreHub layout (`scorehub/index.htm`), whose
+ * The hero is the one from the ScoreHub layout (`public/scorehub/index.htm`), whose
  * static original reads "54 Matches Live Now", "12 Sports", "98 Leagues" and
  * "2.4M Users". Here each figure is counted from what the page actually holds:
  *

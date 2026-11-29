@@ -833,16 +833,27 @@ free endpoints: `matches` (fixtures that have a stream, by league), `detail`
   until 00:00 UTC; a failed refresh serves the last list, marked stale. The
   browser re-reads once a minute and only while the tab is visible.
   `SPORTSRC_MATCHES_TTL_SECONDS` shortens the two minutes on a paid plan.
+- **Sports are listed, not hardcoded, and two providers answer.** Football is
+  SportSRC's; basketball is YouTube's (see below). The tabs come from the union
+  of what is on offer — SportSRC's own `sports` answer, kept an hour, plus
+  basketball when `YOUTUBE_API_KEY` is set — and `/sports/live?sport=<id>` opens
+  the screen on one. The sport is settled before any request
+  (`src/lib/stream-providers.ts`): one on offer is asked for by name, and one
+  nobody carries — a made-up id included — is answered as football, so a
+  stranger's `?sport=` cannot spend either provider's allowance. SportSRC lists
+  football alone (its `sports` answer: `count: 1`), so football is the only tab
+  it contributes; the rest of the site's sports (NBA, NFL, rugby…) stay on ESPN,
+  and nothing under `src/lib/espn*` is involved.
 - **Nothing is invented.** A status is one of SportSRC's exact strings; a clock
   is its minute, else the period it named ("2H"), never worked out from the
   kickoff; a fixture that has not started has no score; SportSRC has no viewer
   count, so there is none; the sport tabs are the sports SportSRC lists.
-- **The player is a third party's, in a frame.** It is requested only when play
-  is pressed and removed on stop. Only `https` addresses are framed. The frame
-  has no `sandbox` attribute and the default referrer policy, because the player
-  refuses a sandboxed frame and one with no referrer. Controls that would need
-  to reach inside the frame (volume, seeking) are not drawn; play, stop, the
-  source switcher and full screen are real.
+- **The player is a third party's, in a frame.** Only `https` addresses are
+  framed. The frame has no `sandbox` attribute and the default referrer policy,
+  because the player refuses a sandboxed frame and one with no referrer. Controls
+  that would need to reach inside the frame (volume, seeking) are not drawn;
+  play, stop, the source switcher and full screen are real. A stream the page
+  started by itself can always be ended: its stop is the bar's first button.
 - **Play is offered when it can work**: a stream exists and the match is in play
   or starts within 30 minutes (SportSRC's own rule). Otherwise no request is
   spent.
@@ -852,7 +863,72 @@ free endpoints: `matches` (fixtures that have a stream, by league), `detail`
   the stored highlights list. Neither comes from SportSRC, which has no news or
   video data.
 
+### Starting a stream without a press
+
+The first match in play starts when the page opens — muted
+(`src/lib/stream-autoplay.ts`). Both halves of that sentence are constraints
+rather than choices:
+
+- **Muted is the only automatic start browsers allow.** Chrome, Safari and
+  Firefox all refuse to start a player with sound unless the reader asked for
+  it. A YouTube embed is started silently with `autoplay=1&mute=1`, so those
+  parameters are added to a YouTube address and to nothing else: SportSRC issues
+  its own player address complete, and the frame is loaded exactly as sent — its
+  player decides, and the page cannot promise it. The bar says "Started muted",
+  so nobody is left wondering where the sound went.
+- **Only a match in play, and only once a visit.** A list with nothing in play
+  starts nothing; a fixture that is about to begin does not start by itself, it
+  waits for a press. `?match=<id>` decides alone: the named match starts if it
+  can be watched, and if it cannot, nothing starts — a link is not an excuse to
+  play something else.
+- **The reader's stop is final for the visit.** Stop writes
+  `hyper:streams:autoplay-off` to session storage, so nothing starts again until
+  a new tab; a hidden tab and a `Save-Data` connection are not handed a stream
+  either. A stream started by a press is never muted, and keeps the provider's
+  own address.
+
+`tests/sports/stream-autoplay.test.ts` covers which stream may start and how an
+address may be shaped; `tests/sports/stream-dashboard.test.ts` mounts the screen
+and checks the frame, the "Started muted" cue and the stop that ends it. The
+older dashboard tests mount with the stop flag already set, because they read the
+click-to-play screen.
+
+### Basketball: YouTube Live, beside SportSRC
+
+`src/lib/youtube-live.ts`, behind the same `StreamBoard` the football screen
+draws (`src/lib/stream-providers.ts` decides which provider answers a sport).
+Basketball's live games are broadcast on YouTube by the leagues themselves, so
+the channels watched are FIBA, the Basketball Africa League and the NBA G League
+(`YOUTUBE_BASKETBALL_CHANNELS`). The player is YouTube's own embed,
+`https://www.youtube-nocookie.com/embed/<id>`, framed exactly as SportSRC's
+sources are; the match id is `yt-<video id>`, which is why
+`/api/sports/streams/detail` can answer a YouTube broadcast without a request.
+
+What is listed, and what is not:
+
+- only a broadcast that is **live now** — a scheduled or ended one is not;
+- only a broadcast whose **title names two teams** (`A vs B`, `A v B`, `A x B`,
+  with the round and hashtag after a bar). `BAL Daily Show` is not a fixture and
+  is left out rather than dressed as one;
+- no scores: YouTube reports none, so the card shows none;
+- nothing at all when `YOUTUBE_API_KEY` is unset — the Basketball tab is not
+  offered, and asking for it answers football.
+
+The daily allowance (10,000 units, shared by the whole site) is spent carefully.
+`search.list` is never used: since 2026 it has its own bucket of 100 calls a day,
+which one refresh loop would exhaust. A poll is four units — one
+`playlistItems.list` for each channel's latest uploads (kept 5 min) and one
+`videos.list` for all of them together (kept 1 min) — plus three
+`channels.list` calls the first time a handle is resolved (kept 24 h). A second
+reader inside those windows costs nothing. Tests: `youtube-live.test.ts`,
+`stream-providers.test.ts`.
+
 ### The homepage's floating live-stream card
+
+> **Held off.** The card is no longer mounted on the homepage (`page.tsx` has
+> the one line commented out), so it does not pop up over it. The component,
+> its picker and its tests are kept, and mounting it again is a one-line
+> change. The rest of this section describes what the card does when mounted.
 
 `src/components/LiveStreamToast.tsx`, mounted on the homepage only. A small card
 in the bottom-right corner (above the tab bar on a phone) names one match that
@@ -979,7 +1055,7 @@ Not verified: the real image, for the same reason as the videos.
 ## The sports page's head and hero (from ScoreHub)
 
 `/sports` opens with the head and hero of the ScoreHub layout
-(`scorehub/index.htm`): the brand bar with its section links, the strip of
+(`public/scorehub/index.htm`): the brand bar with its section links, the strip of
 sports, and the hero with the headline "Every Score. Every Moment.", two
 buttons, four figures and the featured match on the right. It is one component,
 `src/components/SportsScoreHero.tsx`, rendered by `SportsBoard.tsx` on the main

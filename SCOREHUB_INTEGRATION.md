@@ -14,7 +14,7 @@ Run `npm run test:scorehub` to test the unchanged layout assets, routing, and mo
 
 ## The head and hero on `/sports`
 
-The Sports page (`/sports`) opens with this layout's head and hero, rebuilt as a React component (`src/components/SportsScoreHero.tsx`) and filled with that page's own data. The files in `scorehub/` and `public/scorehub/` are not changed and are not loaded by `/sports`. See "The sports page's head and hero" in `SPORTS_CHECKS.md` for what was carried over and what was not.
+The Sports page (`/sports`) opens with this layout's head and hero, rebuilt as a React component (`src/components/SportsScoreHero.tsx`) and filled with that page's own data. The files in `public/scorehub/` are not changed and are not loaded by `/sports`. See "The sports page's head and hero" in `SPORTS_CHECKS.md` for what was carried over and what was not.
 
 ## Top scorers and news
 

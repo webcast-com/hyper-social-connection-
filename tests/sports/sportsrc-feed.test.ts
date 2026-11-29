@@ -1,6 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { getStreamBoard, getStreamDetail, resetSportsrcCache, sportsrcConfigured } from '../../src/lib/sportsrc-feed';
+import { getStreamBoard, getStreamDetail, getStreamSports, resetSportsrcCache, sportsrcConfigured } from '../../src/lib/sportsrc-feed';
+import { pickStreamSport } from '../../src/lib/sportsrc';
 import { ARSENAL_ID, NOW, SOON_ID, detailPayload, matchesPayload, servedDetailPayload, sportsPayload, streamPayload } from './sportsrc-fixture';
 
 /**
@@ -56,10 +57,40 @@ test('the key travels in the X-API-KEY header and never in the address', async (
   assert.equal(matches.key, 'secret-key');
   assert.equal(matches.url.origin + matches.url.pathname, 'https://api.sportsrc.org/v3/');
   assert.ok(sportsrc.calls.every((call) => !call.url.href.includes('secret-key')));
-  // The sports list needs no key, so it is not given one.
-  assert.equal(sportsrc.of('sports')[0].key, null);
+  // The sports list is free but understands the key, so it is given one: an
+  // account whose plan carries more categories is then told about them. Still a
+  // header, never the address.
+  const [sports] = sportsrc.of('sports');
+  assert.equal(sports.key, 'secret-key');
+  assert.ok(!sports.url.href.includes('secret-key'));
   // Nothing in what goes to the browser carries it either.
   assert.ok(!JSON.stringify(board).includes('secret-key'));
+});
+
+test('the sports list is read once, and settles the sport before anything is asked', async () => {
+  const sportsrc = provider({
+    sports: {
+      body: {
+        success: true,
+        count: 2,
+        data: [
+          { id: 'football', name: 'Football', total: 140 },
+          { id: 'basketball', name: 'Basketball', total: 12 },
+        ],
+      },
+    },
+  });
+  const sports = await getStreamSports(sportsrc.options);
+  assert.deepEqual(sports.map((sport) => sport.id), ['football', 'basketball'], 'the list is SportSRC\'s own');
+  // Listed: the same word the tabs and the address use.
+  const sport = pickStreamSport('basketball', sports);
+  assert.equal(sport, 'basketball');
+  const board = await getStreamBoard({ sport }, sportsrc.options);
+  assert.equal(board.sport, 'basketball');
+  assert.equal(sportsrc.of('matches').at(-1)?.url.searchParams.get('sport'), 'basketball');
+  // Not listed, and never sent.
+  assert.equal(pickStreamSport('tennis', sports), 'football');
+  assert.ok(sportsrc.calls.every((call) => call.url.searchParams.get('sport') !== 'tennis'));
 });
 
 test('one request serves every tab: no status filter, and no date unless a day was picked', async () => {

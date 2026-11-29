@@ -838,7 +838,7 @@ body:has(.theme-violet-rose) {
 .theme-violet-rose .text-rose-600 { color: #c9a8ff; }
 
 /* Compact typography scale matching the NFL-Basketball dashboard
-   (`nfl-nba-main/src/styles.css`: 13px body, 12px secondary, 10.5px labels,
+   (`vendor/nfl-nba/src/styles.css`: 13px body, 12px secondary, 10.5px labels,
    13.5px–14.5px section/card titles, 20px–24px hero/display headings). */
 .nfl-type-scale {
   font-size: 13px;
