@@ -13,9 +13,11 @@
  *     iframe; this page cannot reach inside it, and a control that does nothing
  *     is worse than none. Play, stop, the source switcher and full screen are
  *     real;
- *   - load a stream before the reader asks for one. The player is a frame from
- *     another site that carries that site's advertising, so it is requested when
- *     play is pressed and removed when stop is.
+ *   - start a stream with sound. The first match in play — or the one a link
+ *     named — starts by itself once a visit, muted, because no browser starts a
+ *     player with sound that nobody asked for. Pressing stop removes the frame
+ *     and ends automatic starts for the rest of the visit; the player's own
+ *     controls unmute.
  *
  * The frame has no `sandbox` attribute and keeps the default referrer policy on
  * purpose: SportSRC's player refuses a sandboxed frame and one that sends no
@@ -40,6 +42,7 @@ import {
 import {
   toggleFavouriteClub, toggleSavedMatch, toggleSavedNews, useStreamSaved, type SavedNews,
 } from '@/lib/stream-saved';
+import { AUTOPLAY_OFF_KEY, autoPlayEmbedUrl, autoPlayTarget } from '@/lib/stream-autoplay';
 
 export type StreamNewsItem = SavedNews & { sport: string };
 export type { StreamHighlightItem } from '@/components/StreamHighlightClips';
@@ -180,6 +183,8 @@ export default function SportsStreamDashboard({
   const [selectedId, setSelectedId] = useState<string | null>(initialMatchId);
   const [pinned, setPinned] = useState<StreamMatch | null>(null);
   const [playing, setPlaying] = useState(false);
+  /** True while the frame was started by the page, which means it is muted. */
+  const [mutedStart, setMutedStart] = useState(false);
   /** The highlight in the large player. A match and a clip are never there together. */
   const [clip, setClip] = useState<StreamHighlightItem | null>(null);
   const [clipFailed, setClipFailed] = useState(false);
@@ -276,7 +281,7 @@ export default function SportsStreamDashboard({
     putDetail(id, { state: result.state, result });
   }, [putDetail]);
 
-  const stop = useCallback(() => { setPlaying(false); setSourceIndex(0); }, []);
+  const stop = useCallback(() => { setPlaying(false); setSourceIndex(0); setMutedStart(false); }, []);
 
   const closeClip = () => { setClip(null); setClipFailed(false); };
 
@@ -322,9 +327,49 @@ export default function SportsStreamDashboard({
     setSelectedId(selected.id);
     setPinned(selected);
     setSourceIndex(0);
+    setMutedStart(false);
     setPlaying(true);
     void loadDetail(selected.id);
   };
+
+  /** Stop, and remember it: one press ends automatic starts for the visit. */
+  const stopByReader = () => {
+    stop();
+    try { window.sessionStorage.setItem(AUTOPLAY_OFF_KEY, '1'); } catch { /* not remembered */ }
+  };
+
+  /**
+   * The first match in play starts by itself, once a visit, muted — a browser
+   * does not start a player with sound unless the reader asked for it. A link
+   * that named a match starts that one instead, and only if it can be watched.
+   * A hidden tab, and a reader who asked for less data, are not handed a stream;
+   * neither is a reader who has already pressed stop this visit.
+   */
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!hydrated || autoStarted.current) return;
+    autoStarted.current = true;
+    try {
+      if (window.sessionStorage.getItem(AUTOPLAY_OFF_KEY) === '1') return;
+    } catch {
+      // Storage refused: the visit cannot remember being stopped, so it plays.
+    }
+    if (document.visibilityState === 'hidden') return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    const target = autoPlayTarget(matches, initialMatchId);
+    if (!target) return;
+    // Deferred by one microtask, so the effect body itself sets no state — React
+    // reads a synchronous set here as a cascade of renders.
+    queueMicrotask(() => {
+      setSelectedId(target.id);
+      setPinned(target);
+      setSourceIndex(0);
+      setMutedStart(true);
+      setPlaying(true);
+      void loadDetail(target.id);
+    });
+  }, [hydrated, matches, initialMatchId, loadDetail]);
 
   const fullscreen = () => {
     const stage = stageRef.current;
@@ -556,7 +601,7 @@ export default function SportsStreamDashboard({
               ) : playing && source ? (
                 <iframe
                   key={source.embedUrl}
-                  src={source.embedUrl}
+                  src={mutedStart ? autoPlayEmbedUrl(source.embedUrl) : source.embedUrl}
                   title={selected ? `${selected.home.name} vs ${selected.away.name} — live stream` : 'Live stream'}
                   allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                   allowFullScreen
@@ -627,7 +672,7 @@ export default function SportsStreamDashboard({
               {clip ? (
                 <button type="button" className="sx-bar-btn" onClick={closeClip} aria-label="Close the highlight" title="Close"><Square aria-hidden="true" /></button>
               ) : playing ? (
-                <button type="button" className="sx-bar-btn" onClick={stop} aria-label="Stop the stream" title="Stop"><Square aria-hidden="true" /></button>
+                <button type="button" className="sx-bar-btn" onClick={stopByReader} aria-label="Stop the stream" title="Stop"><Square aria-hidden="true" /></button>
               ) : (
                 <button type="button" className="sx-bar-btn" onClick={play} disabled={!watchable} aria-label="Play the stream" title={watchable ? 'Play' : 'Not available yet'}><Play aria-hidden="true" /></button>
               )}
@@ -644,6 +689,10 @@ export default function SportsStreamDashboard({
                   ) : null}
                   <span aria-hidden="true" className={`sx-player__line${selected?.status === 'live' ? ' is-live' : ''}`}><i /></span>
                   <span className={`sx-player__live${selected?.status === 'live' ? ' is-live' : ''}`}><i aria-hidden="true" />{selected?.status === 'live' ? 'Live' : 'Off air'}</span>
+                  {/* Said plainly: the page started this stream without sound, so sound is the reader's to switch on. */}
+                  {playing && mutedStart ? (
+                    <span className="sx-player__muted" title="The stream started on its own, which browsers only allow without sound. Turn the sound on in the player.">Started muted</span>
+                  ) : null}
                 </>
               )}
               {!clip && playing && sources.length > 1 ? (

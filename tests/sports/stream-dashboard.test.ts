@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { emptyStreamBoard, parseStreamDetail, parseStreamMatches, parseStreamSports, type StreamBoard } from '../../src/lib/sportsrc';
 import { ARSENAL_ID, BARCA_ID, LATER_ID, SOON_ID, detailPayload, matchesPayload, sportsPayload } from './sportsrc-fixture';
+import { AUTOPLAY_OFF_KEY } from '../../src/lib/stream-autoplay';
 
 /**
  * The live-stream dashboard, mounted for real in jsdom and read the way a
@@ -44,12 +45,18 @@ const CLIPS = [{ id: 'c1', title: 'Liverpool vs AC Milan: Semifinals Highlights'
 
 type Fetched = { url: string };
 
-async function mount(board: StreamBoard, options: { detail?: (id: string) => { status: number; body: unknown }; initialMatchId?: string } = {}) {
+async function mount(board: StreamBoard, options: { detail?: (id: string) => { status: number; body: unknown }; initialMatchId?: string; autoPlay?: boolean; keepSession?: boolean } = {}) {
   const React = await import('react');
   const { createRoot } = await import('react-dom/client');
   const Dashboard = (await import('../../src/components/SportsStreamDashboard')).default;
   const act = (React as unknown as { act: (fn: () => Promise<void> | void) => Promise<void> }).act;
   dom.window.localStorage.clear();
+  // Unless a test asks for the page-start, the visit has already pressed stop:
+  // these tests read the click-to-play screen, which is the opted-out one.
+  if (!options.keepSession) {
+    dom.window.sessionStorage.clear();
+    if (!options.autoPlay) dom.window.sessionStorage.setItem(AUTOPLAY_OFF_KEY, '1');
+  }
   const fetched: Fetched[] = [];
   g.fetch = async (input: string) => {
     fetched.push({ url: String(input) });
@@ -80,7 +87,8 @@ async function mount(board: StreamBoard, options: { detail?: (id: string) => { s
     return main.textContent.replace(/\s+/g, ' ').trim();
   });
   const tab = (label: string) => $$('.sx-tabs__tab').find((button) => button.textContent === label);
-  return { container, $, $$, click, rows, tab, fetched, unmount: async () => { await act(() => root.unmount()); } };
+  const flush = async () => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); }); };
+  return { container, $, $$, click, rows, tab, fetched, flush, unmount: async () => { await act(() => root.unmount()); } };
 }
 
 test('the list opens on the matches in play, numbered, each with its score and clock', async () => {
@@ -102,7 +110,7 @@ test('the list opens on the matches in play, numbered, each with its score and c
   }
 });
 
-test('no stream is requested until play is pressed', async () => {
+test('a visit that pressed stop requests no stream until play is pressed', async () => {
   const view = await mount(liveBoard());
   try {
     assert.equal(view.$('iframe'), null);
@@ -112,6 +120,120 @@ test('no stream is requested until play is pressed', async () => {
     assert.match(view.$('.sx-chip--status').textContent, /Live/);
   } finally {
     await view.unmount();
+  }
+});
+
+test('the first match in play starts by itself when the page opens, once a visit', async () => {
+  const view = await mount(liveBoard(), { autoPlay: true });
+  try {
+    await view.flush();
+    // One request, for the first match in play — Arsenal — and no press.
+    assert.deepEqual(view.fetched.map((call) => call.url), [`/api/sports/streams/detail?id=${ARSENAL_ID}`]);
+    // While a stream plays the bar names it; the score chips belong to the idle screen.
+    assert.match(view.$('.sx-player__now').textContent, /ARS 2 - 1 CHE/);
+    const frame = view.$('iframe');
+    assert.ok(frame, 'the stream is already framed without a press');
+    // SportSRC issues its own player address; it is framed exactly as issued,
+    // because the page cannot make somebody else's player start.
+    assert.equal(frame.getAttribute('src'), `https://embed.example.com/?id=${ARSENAL_ID}&source=lola`);
+    // Only a muted frame may start on its own, so the frame is allowed to.
+    assert.match(frame.getAttribute('allow'), /autoplay/);
+    // And the bar offers stop, not play: the stream really is running.
+    assert.equal(view.$('[aria-label="Stop the stream"]') !== null, true);
+    // The reader is told why there is no sound rather than being left to wonder.
+    assert.equal(view.$('.sx-player__muted').textContent, 'Started muted');
+    assert.equal(view.$('.sx-player__big'), null);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test('a page-started YouTube stream is asked to play muted, and a press is not', async () => {
+  // The basketball streams are YouTube embeds, whose address can be asked to start.
+  const EMBED = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
+  const detail = (id: string) => {
+    const base = parseStreamDetail(detailPayload(id))!;
+    return { status: 200, body: { state: 'ok', detail: { ...base, sources: [{ ...base.sources[0], label: 'YouTube Live', embedUrl: EMBED }] } } };
+  };
+  const started = await mount(liveBoard(), { autoPlay: true, detail });
+  try {
+    await started.flush();
+    const frame = started.$('iframe');
+    assert.ok(frame);
+    const url = new URL(frame.getAttribute('src'));
+    // Only a silent frame may start by itself, so a silence-insisting address is asked.
+    assert.equal(url.searchParams.get('autoplay'), '1');
+    assert.equal(url.searchParams.get('mute'), '1');
+    assert.equal(url.origin + url.pathname, 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  } finally {
+    await started.unmount();
+  }
+
+  // The same player, started by a press: the address is the provider's own.
+  const pressed = await mount(liveBoard(), { detail });
+  try {
+    await pressed.click(pressed.$('.sx-player__big'));
+    assert.equal(pressed.$('iframe').getAttribute('src'), EMBED);
+    // A press is the reader asking, so nothing is started silently.
+    assert.equal(pressed.$('.sx-player__muted'), null);
+  } finally {
+    await pressed.unmount();
+  }
+});
+
+test('pressing stop ends automatic starts for the rest of the visit', async () => {
+  const first = await mount(liveBoard(), { autoPlay: true });
+  await first.flush();
+  assert.ok(first.$('iframe'));
+  await first.click(first.$('[aria-label="Stop the stream"]'));
+  assert.equal(first.$('iframe'), null);
+  assert.equal(dom.window.sessionStorage.getItem(AUTOPLAY_OFF_KEY), '1');
+  await first.unmount();
+
+  // Back on the page, in the same visit: nothing starts again by itself.
+  const again = await mount(liveBoard(), { autoPlay: true, keepSession: true });
+  try {
+    await again.flush();
+    assert.equal(again.$('iframe'), null);
+    assert.equal(again.fetched.length, 0);
+    assert.ok(again.$('.sx-player__big'), 'play is still there for the reader');
+  } finally {
+    await again.unmount();
+  }
+});
+
+test('a page with nothing in play starts nothing, and a fixture about to start waits for a press', async () => {
+  const board = liveBoard();
+  const upcomingOnly = { ...board, matches: board.matches.filter((match) => match.status === 'upcoming') };
+  const view = await mount(upcomingOnly, { autoPlay: true });
+  try {
+    await view.flush();
+    assert.equal(view.$('iframe'), null);
+    assert.equal(view.fetched.length, 0, 'a fixture still to come is not started by a page load');
+    assert.match(view.$('.sx-player__chips').textContent, /NEW\s*vs\s*EVE/);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test('a link that names a match starts that match, but not one that cannot be watched', async () => {
+  const live = await mount(liveBoard(), { autoPlay: true, initialMatchId: BARCA_ID });
+  try {
+    await live.flush();
+    assert.deepEqual(live.fetched.map((call) => call.url), [`/api/sports/streams/detail?id=${BARCA_ID}`]);
+    assert.match(live.$('.sx-player__now').textContent, /BAR 1 - 0 RMA/);
+    assert.ok(live.$('iframe'));
+  } finally {
+    await live.unmount();
+  }
+  // A link to a match three hours away does not fall through to something else.
+  const later = await mount(liveBoard(), { autoPlay: true, initialMatchId: LATER_ID });
+  try {
+    await later.flush();
+    assert.equal(later.$('iframe'), null);
+    assert.equal(later.fetched.length, 0);
+  } finally {
+    await later.unmount();
   }
 });
 
