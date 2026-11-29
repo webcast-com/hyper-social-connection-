@@ -1,19 +1,19 @@
 {
  "version": 1,
- "updatedAt": "2026-11-28T21:40:54.805Z",
- "nextSeq": 2734,
- "clips": 2733,
+ "updatedAt": "2026-11-29T02:39:51.004Z",
+ "nextSeq": 2743,
+ "clips": 2742,
  "oldestAt": "2026-11-08T23:01:30.000Z",
- "newestAt": "2026-11-28T21:00:00.000Z",
- "lastSweepAt": "2026-11-28T21:40:54.720Z",
- "sweptCells": 1941,
+ "newestAt": "2026-11-29T02:16:18.000Z",
+ "lastSweepAt": "2026-11-29T02:39:50.903Z",
+ "sweptCells": 2063,
  "cube": {
   "league|afcon|": 1,
-  "league|epl|": 20,
-  "league|laliga|": 21,
+  "league|epl|": 22,
+  "league|laliga|": 23,
   "league|ligue1|": 1,
-  "league|mls|": 15,
-  "league|nba|": 63,
+  "league|mls|": 18,
+  "league|nba|": 65,
   "league|nfl|": 73,
   "league|ucl|": 14,
   "match|concacaf-nations|final": 4,
@@ -41,6 +41,6 @@
   "match|womens-ucl|live": 4
  },
  "months": {
-  "2026-11": 2733
+  "2026-11": 2742
  }
 }
