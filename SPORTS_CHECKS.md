@@ -833,17 +833,17 @@ free endpoints: `matches` (fixtures that have a stream, by league), `detail`
   until 00:00 UTC; a failed refresh serves the last list, marked stale. The
   browser re-reads once a minute and only while the tab is visible.
   `SPORTSRC_MATCHES_TTL_SECONDS` shortens the two minutes on a paid plan.
-- **Other sports are listed, not hardcoded.** The sport tabs are built from
-  SportSRC's own `sports` answer, kept an hour, and the key is sent with it when
-  one is set, so an account whose plan carries more categories is told about
-  them. `/sports/live?sport=<id>` opens the screen on one, and the API settles
-  the sport before any request: a category SportSRC lists is asked for by name,
-  and one it does not list — a made-up id included — is answered as football
-  (`streamSportFor`), so a stranger's `?sport=` cannot spend the day's allowance
-  on a category that does not exist. SportSRC lists football alone today (its
-  `sports` answer: `count: 1`), so football is the only tab drawn; a second
-  category would appear with no code change. The site's other sports (NBA, NFL,
-  rugby…) stay on ESPN, and nothing under `src/lib/espn*` is involved.
+- **Sports are listed, not hardcoded, and two providers answer.** Football is
+  SportSRC's; basketball is YouTube's (see below). The tabs come from the union
+  of what is on offer — SportSRC's own `sports` answer, kept an hour, plus
+  basketball when `YOUTUBE_API_KEY` is set — and `/sports/live?sport=<id>` opens
+  the screen on one. The sport is settled before any request
+  (`src/lib/stream-providers.ts`): one on offer is asked for by name, and one
+  nobody carries — a made-up id included — is answered as football, so a
+  stranger's `?sport=` cannot spend either provider's allowance. SportSRC lists
+  football alone (its `sports` answer: `count: 1`), so football is the only tab
+  it contributes; the rest of the site's sports (NBA, NFL, rugby…) stay on ESPN,
+  and nothing under `src/lib/espn*` is involved.
 - **Nothing is invented.** A status is one of SportSRC's exact strings; a clock
   is its minute, else the period it named ("2H"), never worked out from the
   kickoff; a fixture that has not started has no score; SportSRC has no viewer
@@ -862,6 +862,36 @@ free endpoints: `matches` (fixtures that have a stream, by league), `detail`
 - Latest News is the league video news the home feed uses; Latest Highlights is
   the stored highlights list. Neither comes from SportSRC, which has no news or
   video data.
+
+### Basketball: YouTube Live, beside SportSRC
+
+`src/lib/youtube-live.ts`, behind the same `StreamBoard` the football screen
+draws (`src/lib/stream-providers.ts` decides which provider answers a sport).
+Basketball's live games are broadcast on YouTube by the leagues themselves, so
+the channels watched are FIBA, the Basketball Africa League and the NBA G League
+(`YOUTUBE_BASKETBALL_CHANNELS`). The player is YouTube's own embed,
+`https://www.youtube-nocookie.com/embed/<id>`, framed exactly as SportSRC's
+sources are; the match id is `yt-<video id>`, which is why
+`/api/sports/streams/detail` can answer a YouTube broadcast without a request.
+
+What is listed, and what is not:
+
+- only a broadcast that is **live now** — a scheduled or ended one is not;
+- only a broadcast whose **title names two teams** (`A vs B`, `A v B`, `A x B`,
+  with the round and hashtag after a bar). `BAL Daily Show` is not a fixture and
+  is left out rather than dressed as one;
+- no scores: YouTube reports none, so the card shows none;
+- nothing at all when `YOUTUBE_API_KEY` is unset — the Basketball tab is not
+  offered, and asking for it answers football.
+
+The daily allowance (10,000 units, shared by the whole site) is spent carefully.
+`search.list` is never used: since 2026 it has its own bucket of 100 calls a day,
+which one refresh loop would exhaust. A poll is four units — one
+`playlistItems.list` for each channel's latest uploads (kept 5 min) and one
+`videos.list` for all of them together (kept 1 min) — plus three
+`channels.list` calls the first time a handle is resolved (kept 24 h). A second
+reader inside those windows costs nothing. Tests: `youtube-live.test.ts`,
+`stream-providers.test.ts`.
 
 ### The homepage's floating live-stream card
 

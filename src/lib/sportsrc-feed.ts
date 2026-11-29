@@ -28,7 +28,6 @@ import {
   parseStreamSources,
   parseStreamSports,
   payloadShape,
-  pickStreamSport,
   streamDate,
   streamMatchId,
   streamSportId,
@@ -210,14 +209,6 @@ export async function getStreamSports(options: SportsrcOptions = {}): Promise<St
     const outcome = await request({ type: 'sports' }, options.apiKey ?? sportsrcKey(), options);
     return { ok: outcome.state === 'ok', value: parseStreamSports(outcome.payload) };
   }, (value) => value);
-}
-
-/**
- * The sport to ask SportSRC for: the one requested when the service lists it,
- * otherwise football (see `pickStreamSport`).
- */
-export async function streamSportFor(requested: unknown, options: SportsrcOptions = {}): Promise<string> {
-  return pickStreamSport(requested, await getStreamSports(options));
 }
 
 /**

@@ -195,7 +195,7 @@ export function httpsUrl(value: unknown): string | null {
 /** A match id as SportSRC writes them: a slug and a signed tail, URL-safe. */
 export function streamMatchId(value: unknown): string | null {
   const id = text(value);
-  return /^[A-Za-z0-9][A-Za-z0-9._~=+%-]{2,399}$/.test(id) ? id : null;
+  return /^[A-Za-z0-9][A-Za-z0-9._~=+%_-]{2,399}$/.test(id) ? id : null;
 }
 
 /** A sport id as SportSRC writes them: `football`, `american-football`. */

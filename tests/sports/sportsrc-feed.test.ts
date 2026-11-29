@@ -1,6 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { getStreamBoard, getStreamDetail, resetSportsrcCache, sportsrcConfigured, streamSportFor } from '../../src/lib/sportsrc-feed';
+import { getStreamBoard, getStreamDetail, getStreamSports, resetSportsrcCache, sportsrcConfigured } from '../../src/lib/sportsrc-feed';
+import { pickStreamSport } from '../../src/lib/sportsrc';
 import { ARSENAL_ID, NOW, SOON_ID, detailPayload, matchesPayload, servedDetailPayload, sportsPayload, streamPayload } from './sportsrc-fixture';
 
 /**
@@ -66,7 +67,7 @@ test('the key travels in the X-API-KEY header and never in the address', async (
   assert.ok(!JSON.stringify(board).includes('secret-key'));
 });
 
-test('a listed sport is asked for by name; one that is not listed is football and is never sent', async () => {
+test('the sports list is read once, and settles the sport before anything is asked', async () => {
   const sportsrc = provider({
     sports: {
       body: {
@@ -79,15 +80,17 @@ test('a listed sport is asked for by name; one that is not listed is football an
       },
     },
   });
+  const sports = await getStreamSports(sportsrc.options);
+  assert.deepEqual(sports.map((sport) => sport.id), ['football', 'basketball'], 'the list is SportSRC\'s own');
   // Listed: the same word the tabs and the address use.
-  assert.equal(await streamSportFor('basketball', sportsrc.options), 'basketball');
-  const board = await getStreamBoard({ sport: await streamSportFor('basketball', sportsrc.options) }, sportsrc.options);
+  const sport = pickStreamSport('basketball', sports);
+  assert.equal(sport, 'basketball');
+  const board = await getStreamBoard({ sport }, sportsrc.options);
   assert.equal(board.sport, 'basketball');
   assert.equal(sportsrc.of('matches').at(-1)?.url.searchParams.get('sport'), 'basketball');
-  // Not listed: football, and the id does not reach the provider at all.
-  assert.equal(await streamSportFor('tennis', sportsrc.options), 'football');
+  // Not listed, and never sent.
+  assert.equal(pickStreamSport('tennis', sports), 'football');
   assert.ok(sportsrc.calls.every((call) => call.url.searchParams.get('sport') !== 'tennis'));
-  assert.equal(await streamSportFor('Bad Id!', sportsrc.options), 'football');
 });
 
 test('one request serves every tab: no status filter, and no date unless a day was picked', async () => {
