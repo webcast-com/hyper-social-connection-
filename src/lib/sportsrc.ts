@@ -326,6 +326,21 @@ export function parseStreamMatches(payload: unknown): { leagues: StreamLeague[];
   return { leagues: [...leagues.values()], matches };
 }
 
+/**
+ * The sport a request is answered for.
+ *
+ * SportSRC lists the sports it carries (`type=sports`); today that list is
+ * football alone, and a second category appears here the day its answer carries
+ * one. A request for a sport that is not on the list is answered as football,
+ * the sport it does serve, rather than being sent on: an id nobody lists would
+ * only spend a request and a cache entry of its own.
+ */
+export function pickStreamSport(requested: unknown, available: readonly StreamSport[]): string {
+  const id = streamSportId(requested);
+  if (id && available.some((sport) => sport.id === id)) return id;
+  return DEFAULT_STREAM_SPORT;
+}
+
 /** The `sports` response. Football is always offered: it is what SportSRC serves. */
 export function parseStreamSports(payload: unknown): StreamSport[] {
   const rows = isRecord(payload) && Array.isArray(payload.data) ? payload.data : [];

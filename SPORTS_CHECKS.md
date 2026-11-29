@@ -833,6 +833,17 @@ free endpoints: `matches` (fixtures that have a stream, by league), `detail`
   until 00:00 UTC; a failed refresh serves the last list, marked stale. The
   browser re-reads once a minute and only while the tab is visible.
   `SPORTSRC_MATCHES_TTL_SECONDS` shortens the two minutes on a paid plan.
+- **Other sports are listed, not hardcoded.** The sport tabs are built from
+  SportSRC's own `sports` answer, kept an hour, and the key is sent with it when
+  one is set, so an account whose plan carries more categories is told about
+  them. `/sports/live?sport=<id>` opens the screen on one, and the API settles
+  the sport before any request: a category SportSRC lists is asked for by name,
+  and one it does not list — a made-up id included — is answered as football
+  (`streamSportFor`), so a stranger's `?sport=` cannot spend the day's allowance
+  on a category that does not exist. SportSRC lists football alone today (its
+  `sports` answer: `count: 1`), so football is the only tab drawn; a second
+  category would appear with no code change. The site's other sports (NBA, NFL,
+  rugby…) stay on ESPN, and nothing under `src/lib/espn*` is involved.
 - **Nothing is invented.** A status is one of SportSRC's exact strings; a clock
   is its minute, else the period it named ("2H"), never worked out from the
   kickoff; a fixture that has not started has no score; SportSRC has no viewer

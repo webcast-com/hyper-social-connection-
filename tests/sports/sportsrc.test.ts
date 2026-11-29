@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   featuredStreamMatch, filterStreamMatches, httpsUrl, isWatchable, orderStreamMatches, parseStreamDetail, parseStreamMatches,
-  parseStreamSources, parseStreamSports, payloadShape, streamClock, streamDate, streamDateLabel, streamInstant, streamMatchIcs, streamMatchId,
-  streamScore, streamSportId, streamStatus,
+  parseStreamSources, parseStreamSports, payloadShape, pickStreamSport, streamClock, streamDate, streamDateLabel, streamInstant, streamMatchIcs,
+  streamMatchId, streamScore, streamSportId, streamStatus,
 } from '../../src/lib/sportsrc';
 import {
   ARSENAL_ID, BARCA_ID, DONE_ID, LATER_ID, NOW, OFF_ID, SOON_ID, detailPayload, matchesPayload, servedDetailPayload, servedMatchesPayload,
@@ -126,6 +126,19 @@ test('football is always offered, and other sports appear when SportSRC lists th
     parseStreamSports({ data: [{ id: 'basketball', name: 'Basketball', total: 12 }, { id: 'Bad Id!' }] }).map((sport) => sport.name),
     ['Football', 'Basketball'],
   );
+});
+
+test('a sport SportSRC lists is asked for by name, and anything else is football', () => {
+  const footballOnly = parseStreamSports(sportsPayload());
+  const withBasketball = parseStreamSports({ data: [{ id: 'football', name: 'Football', total: 140 }, { id: 'basketball', name: 'Basketball', total: 12 }] });
+  // The one it carries, asked for the way a URL or the tabs would spell it.
+  assert.equal(pickStreamSport('basketball', withBasketball), 'basketball');
+  assert.equal(pickStreamSport('Basketball', withBasketball), 'basketball');
+  assert.equal(pickStreamSport('football', footballOnly), 'football');
+  // Not carried: football, never the id, and never something sent upstream.
+  for (const asked of ['basketball', 'tennis', 'american-football', '', null, 7, 'Bad Id!', '../x']) {
+    assert.equal(pickStreamSport(asked, footballOnly), 'football', String(asked));
+  }
 });
 
 test('what is sent on to SportSRC is checked first', () => {
