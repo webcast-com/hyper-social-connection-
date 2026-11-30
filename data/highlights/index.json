@@ -1,20 +1,20 @@
 {
  "version": 1,
- "updatedAt": "2026-11-30T01:18:12.214Z",
- "nextSeq": 3080,
- "clips": 3079,
+ "updatedAt": "2026-11-30T10:00:54.682Z",
+ "nextSeq": 3186,
+ "clips": 3185,
  "oldestAt": "2026-11-08T23:01:30.000Z",
- "newestAt": "2026-11-30T00:51:05.000Z",
- "lastSweepAt": "2026-11-30T01:18:12.151Z",
+ "newestAt": "2026-11-30T08:38:33.000Z",
+ "lastSweepAt": "2026-11-30T10:00:54.606Z",
  "sweptCells": 2185,
  "cube": {
   "league|afcon|": 1,
-  "league|epl|": 25,
+  "league|epl|": 26,
   "league|laliga|": 29,
   "league|ligue1|": 1,
   "league|mls|": 20,
-  "league|nba|": 68,
-  "league|nfl|": 78,
+  "league|nba|": 70,
+  "league|nfl|": 83,
   "league|ucl|": 14,
   "match|concacaf-nations|final": 4,
   "match|epl|final": 12,
@@ -22,13 +22,13 @@
   "match|laliga|final": 70,
   "match|laliga|live": 11,
   "match|mls|final": 41,
-  "match|nba|final": 682,
+  "match|nba|final": 712,
   "match|nba|live": 46,
-  "match|ncaam|final": 866,
+  "match|ncaam|final": 882,
   "match|ncaam|live": 52,
-  "match|ncaaw|final": 308,
+  "match|ncaaw|final": 333,
   "match|ncaaw|live": 32,
-  "match|nfl|final": 64,
+  "match|nfl|final": 91,
   "match|nfl|live": 1,
   "match|nhl|final": 519,
   "match|nhl|live": 67,
@@ -41,6 +41,6 @@
   "match|womens-ucl|live": 4
  },
  "months": {
-  "2026-11": 3079
+  "2026-11": 3185
  }
 }
