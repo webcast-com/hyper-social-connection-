@@ -148,3 +148,51 @@ heading, because it reports a fault rather than describing the page.
 The page also carries `theme-violet theme-violet-rose` on its root: the violet
 palette of the homepage (see the "Violet theme" block in `globals.css`), with
 the page's former rose accent mapped to violet.
+
+## The filters are one panel (2026-11)
+
+Three rows of pills used to sit loose under the heading with nothing to say what
+they were. "Every competition" and "Any state" — the two "all of it" chips —
+looked like any other value, the competition row ran into the match-state row
+with no break between them, and a reader arriving at a filtered address could
+not see which rows of pills answered which question.
+
+They are now a single panel, still above the clips and still the only control on
+the page that changes what is listed:
+
+| Part | What it does |
+| --- | --- |
+| Panel | one card headed **Filters**, separated from the headline by the page's own gap |
+| Caption column | **Competition**, **Match state**, and **Age** — a 5.5rem column on a desk so the three rows line up, the caption above its chips on a phone |
+| Chips | the chosen chip is a filled gradient; an unchosen one is a white pill on a tinted row. 44px tall on a phone, 36px from `sm` up |
+| Count | "N clips", or **Showing N** while a filter is on, in a polite live region so a filter change is announced |
+| Reset | appears with the first filter (competition, state or age) and clears all three at once where they were chosen |
+
+Nothing about the filters themselves changed. The same values are offered, in the
+same order, from the same `?league=`/`?status=`/`?days=` state; a competition or
+state still appears only when clips exist for it; the badges still count stored
+clips while anything is stored and the board's own clips otherwise, with the same
+labels; Age is still only there when a stored index is; and with no clips to
+filter the panel is not rendered at all. Every group keeps its role and its
+accessible name (`Filter highlights by competition` / `…match state` / `…age`),
+so the panel reads as three named groups rather than a wall of buttons.
+
+Three smaller things came with it:
+
+- **The title row.** The h1 and the two buttons it is about ("Sweep more
+  competitions", "Refresh highlights") are one row instead of two stacked blocks:
+  a violet badge and the title on the left, the buttons on the right. On a phone
+  the buttons keep their accessible names and drop their words to icons, so the
+  header no longer wraps into a second block of controls.
+- **Section headings.** "On the live board now", "Stored match clips" and "League
+  video" share one shape (an icon disc, the caption, the count at the far end), so
+  the three lists read as one system. Their `<section aria-label>` names, the
+  cards inside them and the order they appear in are unchanged.
+- **Notices.** A failed refresh, a sweep report and an unreadable stored index are
+  now bordered boxes rather than bare coloured lines; the words are the same.
+
+Verified: `npm run typecheck` 0 · `npm run test:sports` **736** (733 pass, 3
+skipped, 0 fail; one new spec in `tests/sports/highlights-page.test.ts` — the
+panel, its captions and the reset control, plus the Age caption in the stored
+index test) · `npx eslint` 0 errors on the page and its test · `/sports/highlights`
+renders the panel with the sample board here (no egress to ESPN, no database).
