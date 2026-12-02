@@ -228,6 +228,34 @@ test('a filter narrows the list, and a combination with nothing in it says so', 
   }
 });
 
+test('the filters are one panel of captioned groups, with a reset while a filter is on', async () => {
+  const page = await mountPage(board(fiveClips()));
+  try {
+    // Every filter lives in one panel headed "Filters": a reader can see what the
+    // rows of pills are asking, rather than three loose rows of the same thing.
+    const panel = page.container.querySelector('[aria-labelledby="highlight-filters-heading"]')!;
+    assert.ok(panel, 'the filters are one labelled panel');
+    assert.equal(panel.querySelector('#highlight-filters-heading')!.textContent!.trim(), 'Filters');
+    assert.deepEqual([...panel.querySelectorAll('span[aria-hidden="true"]')].map((node: any) => node.textContent.trim()),
+      ['Competition', 'Match state'],
+      'each group carries its own caption, and only a stored index adds Age');
+    assert.equal(page.button('Reset'), null, 'there is nothing to reset while no filter is on');
+
+    await page.click(page.chip('UEFA Champions League')!);
+    assert.match(panel.textContent!, /Showing 2/, 'the panel counts the clips the filters left');
+    const reset = page.button('Reset');
+    assert.ok(reset, 'a filter is undone where it was chosen, not only in an empty state');
+
+    await page.click(reset!);
+    assert.equal(page.cards().length, 5, 'the reset brings the whole board back');
+    assert.equal(page.chip('Every competition')!.getAttribute('aria-pressed'), 'true');
+    assert.equal(page.chip('Any state')!.getAttribute('aria-pressed'), 'true');
+    assert.equal(page.button('Reset'), null, 'and the control goes away with the filter it undid');
+  } finally {
+    await page.unmount();
+  }
+});
+
 test('a filter chosen on the query string is honoured on the first render', async () => {
   const page = await mountPage(board(fiveClips()), { initialLeague: 'ucl', initialStatus: 'final' });
   try {
@@ -403,6 +431,8 @@ test('stored clips render in their own section, and a clip on both is shown once
       'an age filter exists only when there is storage to filter');
     assert.ok(page.chip('7 days') && page.chip('A year'));
     assert.equal(page.chip('Any age')!.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual([...page.container.querySelectorAll('[aria-labelledby="highlight-filters-heading"] span[aria-hidden="true"]')].map((node: any) => node.textContent.trim()),
+      ['Competition', 'Match state', 'Age']);
 
     const details = page.container.querySelector('details')!;
     details.setAttribute('open', '');

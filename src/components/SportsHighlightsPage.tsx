@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Clapperboard, Database, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, Clapperboard, Database, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
 import { HighlightPostCard } from './SportsHighlightsFeed';
 import SportsVideoNewsCard from './SportsVideoNewsCard';
 import InfiniteSentinel from './InfiniteSentinel';
@@ -116,6 +116,11 @@ function validPass(value: unknown): value is SweepPass {
     .every((key) => typeof pass[key] === 'number' && Number.isFinite(pass[key]) && pass[key] >= 0);
 }
 
+/**
+ * One filter value. The button's text is the label and its count, nothing else:
+ * a chip is read out as "Premier League, 2 clips" rather than "Premier League"
+ * followed by a loose number.
+ */
 function Chip({ label, count, countLabel, active, onClick }: {
   label: string; count?: number; countLabel?: string; active: boolean; onClick: () => void;
 }) {
@@ -124,14 +129,49 @@ function Chip({ label, count, countLabel, active, onClick }: {
     onClick={onClick}
     aria-pressed={active}
     title={countLabel}
-    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold ${active ? 'border-rose-600 bg-rose-600 text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-rose-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700/60'}`}
+    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:min-h-9 dark:focus-visible:ring-offset-gray-800 ${
+      active
+        ? 'border-transparent bg-rose-600 text-white shadow-sm'
+        : 'border-gray-200 bg-white text-gray-700 hover:border-rose-300 hover:text-gray-900 dark:border-gray-600/70 dark:bg-gray-700/40 dark:text-gray-200 dark:hover:border-rose-800 dark:hover:bg-gray-700/70'
+    }`}
   >
-    {label}
+    <span className="whitespace-nowrap">{label}</span>
     {typeof count === 'number' && <span
       aria-label={countLabel}
-      className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/25' : 'bg-gray-100 dark:bg-gray-700'}`}
+      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${active ? 'bg-white/25 text-white' : 'bg-gray-100 text-gray-600 dark:bg-gray-900/40 dark:text-gray-200'}`}
     >{count}</span>}
   </button>;
+}
+
+/**
+ * One row of the filter panel: a caption in its own column on a wide screen, so
+ * the three groups line up under one another instead of reading as one loose
+ * pile of pills. On a phone the caption sits above its chips.
+ */
+function FilterGroup({ label, groupLabel, children }: {
+  /** The caption the reader sees. */
+  label: string;
+  /** The name the group is announced by, which says what it filters. */
+  groupLabel: string;
+  children: ReactNode;
+}) {
+  return <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 bg-gray-50/70 px-3 py-2.5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:items-center dark:bg-gray-900/20">
+    <span aria-hidden="true" className="text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400">{label}</span>
+    <div role="group" aria-label={groupLabel} className="flex min-w-0 flex-wrap items-center gap-1.5">{children}</div>
+  </div>;
+}
+
+/**
+ * The head of one list of clips. The icon and the count sit in a fixed shape so
+ * the three lists on the page read as one system rather than three headings that
+ * happen to be near each other.
+ */
+function SectionHeading({ icon, count, children }: { icon: ReactNode; count: number; children: ReactNode }) {
+  return <h2 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400">
+    <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-200">{icon}</span>
+    <span className="min-w-0">{children}</span>
+    <span className="ml-auto shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold tabular-nums text-gray-600 dark:bg-gray-700 dark:text-gray-200">{count}</span>
+  </h2>;
 }
 
 /** The noun for a count, so the page never says "1 clips". */
@@ -392,103 +432,138 @@ export default function SportsHighlightsPage({
     />;
   };
 
-  return <div className="theme-violet theme-violet-rose mx-auto max-w-3xl p-3 text-gray-900 sm:p-5 dark:text-white">
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <Link href={safeSportsReturnPath(returnTo)} prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400">
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" />Back to sports scores
-      </Link>
-      <div className="flex flex-wrap items-center gap-2">
-        {!scheduled && <button
-          type="button"
-          onClick={() => void sweep()}
-          disabled={sweeping || loading}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 px-4 text-sm font-bold text-rose-600 disabled:opacity-60 dark:border-gray-700 dark:text-rose-400"
-        >
-          <Database aria-hidden="true" className={`h-4 w-4 ${sweeping ? 'animate-pulse' : ''}`} />
-          {sweeping ? 'Sweeping…' : 'Sweep more competitions'}
-        </button>}
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          disabled={loading || sweeping}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-rose-600 px-4 text-sm font-bold text-white disabled:opacity-60"
-        >
-          <RefreshCw aria-hidden="true" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          {loading ? 'Refreshing…' : 'Refresh highlights'}
-        </button>
-      </div>
-    </div>
+  return <div className="theme-violet theme-violet-rose mx-auto max-w-3xl px-3 py-4 text-gray-900 sm:px-5 sm:py-6 dark:text-white">
+    <Link href={safeSportsReturnPath(returnTo)} prefetch={false} className="mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full pr-3 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">
+      <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />Back to sports scores
+    </Link>
 
+    {/* The heading and the two actions it is about: one row on a desk, a title
+        with its buttons underneath on a phone. The buttons keep their words for
+        a screen reader and drop them to icons on the narrowest screens, so the
+        row never has to wrap into a second block of controls. */}
     <header className="mb-4 min-w-0">
-      <h1 className="flex items-center gap-2 text-xl font-black sm:text-2xl">
-        <span aria-hidden="true" className="text-rose-500">🎬</span> Match highlights
-      </h1>
-      {index && !index.ok && <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-        {index.reason === 'no-database'
-          ? 'No database is configured on this deployment, so there is nowhere to keep clips between requests. Showing the live board only.'
-          : scheduled
-            ? 'The stored clip list could not be read from the repository just now, so this page is showing the live board only. Stored clips are kept, not lost.'
-            : 'The stored clip index could not be read, so this page is showing the live board only. Stored clips are kept, not lost.'}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h1 className="flex min-w-0 items-center gap-2.5 text-xl font-black sm:text-2xl">
+          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-rose-600 text-base leading-none text-white shadow-sm">🎬</span>
+          <span className="min-w-0 truncate">Match highlights</span>
+        </h1>
+        <div className="flex shrink-0 items-center gap-2">
+          {!scheduled && <button
+            type="button"
+            onClick={() => void sweep()}
+            disabled={sweeping || loading}
+            aria-label={sweeping ? 'Sweeping more competitions' : 'Sweep more competitions'}
+            title="Ask for one bounded background pass over the catalog"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-3 text-sm font-bold text-rose-600 disabled:opacity-60 sm:min-h-10 sm:px-4 dark:border-gray-700 dark:bg-gray-800 dark:text-rose-400"
+          >
+            <Database aria-hidden="true" className={`h-4 w-4 shrink-0 ${sweeping ? 'animate-pulse' : ''}`} />
+            <span className="hidden sm:inline">{sweeping ? 'Sweeping…' : 'Sweep more competitions'}</span>
+          </button>}
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            disabled={loading || sweeping}
+            aria-label={loading ? 'Refreshing highlights' : 'Refresh highlights'}
+            title="Re-read the live board and the stored index"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-rose-600 px-3 text-sm font-bold text-white shadow-sm disabled:opacity-60 sm:min-h-10 sm:px-4"
+          >
+            <RefreshCw aria-hidden="true" className={`h-4 w-4 shrink-0 ${loading ? 'animate-spin motion-reduce:animate-none' : ''}`} />
+            <span className="hidden sm:inline">{loading ? 'Refreshing…' : 'Refresh highlights'}</span>
+          </button>
+        </div>
+      </div>
+      {index && !index.ok && <p className="mt-2 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+        <Database aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+        <span className="min-w-0">
+          {index.reason === 'no-database'
+            ? 'No database is configured on this deployment, so there is nowhere to keep clips between requests. Showing the live board only.'
+            : scheduled
+              ? 'The stored clip list could not be read from the repository just now, so this page is showing the live board only. Stored clips are kept, not lost.'
+              : 'The stored clip index could not be read, so this page is showing the live board only. Stored clips are kept, not lost.'}
+        </span>
       </p>}
     </header>
 
-    {error && <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
-    {note && <p role="status" className="mb-3 text-sm text-gray-700 dark:text-gray-200">{note}</p>}
+    {error && <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
+    {note && <p role="status" className="mb-3 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">{note}</p>}
 
-    {(board.clips.length > 0 || hasIndex) && <div className="mb-4 space-y-2">
-      <div role="group" aria-label="Filter highlights by competition" className="flex min-w-0 flex-wrap items-center gap-2">
-        <Chip
-          label="Every competition"
-          count={countsAreStored ? summary?.clips ?? 0 : countWhere('', status)}
-          countLabel={countsAreStored ? 'Stored clips in every competition' : 'Clips on the live board'}
-          active={league === ''}
-          onClick={() => chooseLeague('')}
-        />
-        {leagues.map(([slug, name]) => <Chip
-          key={slug}
-          label={name}
-          count={countsAreStored ? storedCount(slug) : countWhere(slug, status)}
-          countLabel={countsAreStored ? `Stored clips in ${name}` : `Clips on the live board in ${name}`}
-          active={league === slug}
-          onClick={() => chooseLeague(slug)}
-        />)}
+    {/* One panel for every filter, one labelled row per question it asks: which
+        competition, which state of match, how old. The rows share a caption
+        column on a desk so they line up; on a phone each caption heads its own
+        row. A group is only there when there is something to filter. */}
+    {(board.clips.length > 0 || hasIndex) && <section
+      aria-labelledby="highlight-filters-heading"
+      className="mb-4 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-gray-100 px-3 py-1.5 dark:border-gray-700/60">
+        <h2 id="highlight-filters-heading" className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-300">
+          <SlidersHorizontal aria-hidden="true" className="h-4 w-4 text-rose-600" /> Filters
+        </h2>
+        <div className="flex items-center gap-2">
+          <p aria-live="polite" className="text-xs font-semibold tabular-nums text-gray-500 dark:text-gray-400">
+            {filtered ? `Showing ${shown.toLocaleString(undefined)}` : plural(shown, 'clip')}
+          </p>
+          {filtered && <button
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-gray-700/60"
+          >
+            <X aria-hidden="true" className="h-3.5 w-3.5" /> Reset
+          </button>}
+        </div>
       </div>
-      <div role="group" aria-label="Filter highlights by match state" className="flex min-w-0 flex-wrap items-center gap-2">
-        <Chip
-          label="Any state"
-          count={countsAreStored ? undefined : countWhere(league, '')}
-          countLabel={countsAreStored ? undefined : 'Clips on the live board'}
-          active={status === ''}
-          onClick={() => chooseStatus('')}
-        />
-        {statuses.map((value) => <Chip
-          key={value}
-          label={STATUS_LABEL[value]}
-          count={countsAreStored ? storedStatusCount(value) : countWhere(league, value)}
-          countLabel={countsAreStored ? `Stored match clips at ${STATUS_LABEL[value].toLowerCase()}` : `Clips on the live board at ${STATUS_LABEL[value].toLowerCase()}`}
-          active={status === value}
-          onClick={() => chooseStatus(value)}
-        />)}
+      <div className="divide-y divide-gray-200/70 dark:divide-gray-700/60">
+        <FilterGroup label="Competition" groupLabel="Filter highlights by competition">
+          <Chip
+            label="Every competition"
+            count={countsAreStored ? summary?.clips ?? 0 : countWhere('', status)}
+            countLabel={countsAreStored ? 'Stored clips in every competition' : 'Clips on the live board'}
+            active={league === ''}
+            onClick={() => chooseLeague('')}
+          />
+          {leagues.map(([slug, name]) => <Chip
+            key={slug}
+            label={name}
+            count={countsAreStored ? storedCount(slug) : countWhere(slug, status)}
+            countLabel={countsAreStored ? `Stored clips in ${name}` : `Clips on the live board in ${name}`}
+            active={league === slug}
+            onClick={() => chooseLeague(slug)}
+          />)}
+        </FilterGroup>
+        <FilterGroup label="Match state" groupLabel="Filter highlights by match state">
+          <Chip
+            label="Any state"
+            count={countsAreStored ? undefined : countWhere(league, '')}
+            countLabel={countsAreStored ? undefined : 'Clips on the live board'}
+            active={status === ''}
+            onClick={() => chooseStatus('')}
+          />
+          {statuses.map((value) => <Chip
+            key={value}
+            label={STATUS_LABEL[value]}
+            count={countsAreStored ? storedStatusCount(value) : countWhere(league, value)}
+            countLabel={countsAreStored ? `Stored match clips at ${STATUS_LABEL[value].toLowerCase()}` : `Clips on the live board at ${STATUS_LABEL[value].toLowerCase()}`}
+            active={status === value}
+            onClick={() => chooseStatus(value)}
+          />)}
+        </FilterGroup>
+        {hasIndex && <FilterGroup label="Age" groupLabel="Filter highlights by age">
+          {AGES.map((age) => <Chip
+            key={age.days}
+            label={age.label}
+            countLabel="Stored clips this recent"
+            active={days === age.days}
+            onClick={() => chooseDays(age.days)}
+          />)}
+        </FilterGroup>}
       </div>
-      {hasIndex && <div role="group" aria-label="Filter highlights by age" className="flex min-w-0 flex-wrap items-center gap-2">
-        {AGES.map((age) => <Chip
-          key={age.days}
-          label={age.label}
-          countLabel="Stored clips this recent"
-          active={days === age.days}
-          onClick={() => chooseDays(age.days)}
-        />)}
-      </div>}
-    </div>}
+    </section>}
 
     {/* One sponsored banner, between the filters and the clips. */}
     <SponsorBanners placement="highlights" banners={SPONSOR_INLINE_BANNERS} className="mb-4" maxHeight="13rem" />
 
-    {boardClips.length > 0 && <section aria-label="Live highlights board" className="space-y-4">
-      {hasIndex && <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-gray-500 dark:text-gray-400">
-        <Clapperboard aria-hidden="true" className="h-4 w-4" /> On the live board now
-        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-200">{boardClips.length}</span>
-      </h2>}
+    {boardClips.length > 0 && <section aria-label="Live highlights board" className="space-y-3">
+      {hasIndex && <SectionHeading icon={<Clapperboard className="h-3.5 w-3.5" />} count={boardClips.length}>On the live board now</SectionHeading>}
       <div aria-busy={loading} className="space-y-4">
         {boardClips.map((clip) => {
           const anchor = sample ? null : anchorRef('highlight', highlightAnchorId(clip));
@@ -503,19 +578,13 @@ export default function SportsHighlightsPage({
       </div>
     </section>}
 
-    {hasIndex && storedMatch.length > 0 && <section aria-label="Stored match highlights" className="mt-5 space-y-4">
-      <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-gray-500 dark:text-gray-400">
-        <Database aria-hidden="true" className="h-4 w-4" /> Stored match clips
-        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-200">{storedMatch.length}</span>
-      </h2>
+    {hasIndex && storedMatch.length > 0 && <section aria-label="Stored match highlights" className="mt-6 space-y-3">
+      <SectionHeading icon={<Database className="h-3.5 w-3.5" />} count={storedMatch.length}>Stored match clips</SectionHeading>
       <div className="space-y-4">{storedMatch.map(card)}</div>
     </section>}
 
-    {hasIndex && storedLeague.length > 0 && <section aria-label="Stored league video" className="mt-5 space-y-4">
-      <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-gray-500 dark:text-gray-400">
-        <Clapperboard aria-hidden="true" className="h-4 w-4" /> League video
-        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-200">{storedLeague.length}</span>
-      </h2>
+    {hasIndex && storedLeague.length > 0 && <section aria-label="Stored league video" className="mt-6 space-y-3">
+      <SectionHeading icon={<Clapperboard className="h-3.5 w-3.5" />} count={storedLeague.length}>League video</SectionHeading>
       <p className="text-xs text-gray-500 dark:text-gray-400">
         Competition video clips. They have no fixture behind them, so no score, kickoff or match page is shown for one.
       </p>
