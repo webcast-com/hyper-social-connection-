@@ -38,6 +38,14 @@ Two further facts no amount of fetching changes:
 - Retention has to be a decision, not a side effect: a clip kept for days must be
   kept somewhere that outlives a process.
 
+## Reading it from somewhere else
+
+The folder is public and the site serves a supported view of it:
+`GET /api/highlights/feed` — versioned, cross-origin, no key, read from the
+stored index only, with a JSON Schema at `/api/highlights/feed/schema`. That is
+the address another site should use; the folder's own paths are a storage
+format. See [HIGHLIGHTS_FEED.md](HIGHLIGHTS_FEED.md).
+
 ## What was built
 
 | | |

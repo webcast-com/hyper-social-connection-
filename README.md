@@ -14,6 +14,7 @@ Runs on **any PostgreSQL database** — Neon, AWS RDS, Railway, DigitalOcean, Su
 - **Chat** — direct messages with live updates, quick emoji reactions, active-status banner
 - **Groups** — communities with member-only posting, admin controls, events, and native peer-to-peer WebRTC video/audio calls
 - **Movies API** — searchable, paginated demo catalog at `/api/movies`
+- **Highlights feed** — the stored ESPN highlight clips (every one this site has kept, with their ESPN video links) as a versioned, cross-origin, key-less JSON feed at `GET /api/highlights/feed`, so another site can use them: `?league=`, `?status=`, `?kind=`, `?days=`, paged by `limit`/`offset`, schema at `/api/highlights/feed/schema`. Reads the stored index only — no ESPN request per call — see [HIGHLIGHTS_FEED.md](HIGHLIGHTS_FEED.md)
 - **Profiles** — cover photo, avatar, bio, photo grid, followers
 - **Search** — people and posts, with trending topics computed from real hashtag usage
 - **Sports** — live scores and fixtures from ESPN (`/sports`); upcoming ESPN-reported bookmaker odds on the predictions page (`/sports/predictions`), with sport/date-query filters and manual refresh; no RapidAPI integration; live availability depends on ESPN/network access (see [odds checks](ESPN_ODDS_CHECKS.md), the [all-sports endpoint/404 audit](ESPN_ENDPOINT_AUDIT.md), and [HTTP 403 access-denial checks](ESPN_ACCESS_DENIED.md)). Locked **Pro tips** unlock with a $0.99/month PayPal subscription — see [PAYPAL_PAYMENTS.md](PAYPAL_PAYMENTS.md)
