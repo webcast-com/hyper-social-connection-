@@ -1,4 +1,5 @@
 {"days":{
 "2026-12-01":{"n":116,"cube":{"league|epl|":6,"league|laliga|":1,"league|nba|":6,"league|nfl|":4,"match|nba|final":43,"match|ncaam|final":23,"match|ncaaw|final":13,"match|nfl|final":12,"match|nhl|final":8}},
-"2026-12-02":{"n":119,"cube":{"league|nba|":4,"league|nfl|":3,"match|nba|final":35,"match|ncaam|final":50,"match|ncaaw|final":4,"match|nhl|final":23}}
+"2026-12-02":{"n":138,"cube":{"league|epl|":1,"league|laliga|":2,"league|nba|":4,"league|nfl|":3,"match|epl|final":9,"match|laliga|final":7,"match|nba|final":35,"match|ncaam|final":50,"match|ncaaw|final":4,"match|nhl|final":23}},
+"2026-12-03":{"n":124,"cube":{"league|laliga|":1,"league|mls|":3,"league|nba|":4,"league|nfl|":1,"match|mls|final":12,"match|nba|final":31,"match|ncaam|final":28,"match|ncaaw|final":28,"match|nhl|final":16}}
 }}
