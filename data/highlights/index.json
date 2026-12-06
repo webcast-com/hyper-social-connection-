@@ -1,20 +1,20 @@
 {
  "version": 1,
- "updatedAt": "2026-12-05T22:52:31.921Z",
- "nextSeq": 4170,
- "clips": 4169,
+ "updatedAt": "2026-12-06T03:49:28.319Z",
+ "nextSeq": 4176,
+ "clips": 4175,
  "oldestAt": "2026-11-08T23:01:30.000Z",
- "newestAt": "2026-12-05T22:31:03.000Z",
- "lastSweepAt": "2026-12-05T22:52:31.671Z",
- "sweptCells": 2795,
+ "newestAt": "2026-12-06T03:28:39.000Z",
+ "lastSweepAt": "2026-12-06T03:49:28.319Z",
+ "sweptCells": 2917,
  "cube": {
   "league|afcon|": 1,
   "league|bundesliga|": 1,
-  "league|epl|": 45,
-  "league|laliga|": 41,
+  "league|epl|": 48,
+  "league|laliga|": 43,
   "league|ligue1|": 2,
   "league|mls|": 25,
-  "league|nba|": 94,
+  "league|nba|": 95,
   "league|nfl|": 109,
   "league|ucl|": 14,
   "match|bundesliga|final": 1,
@@ -45,6 +45,6 @@
  },
  "months": {
   "2026-11": 3271,
-  "2026-12": 898
+  "2026-12": 904
  }
 }
