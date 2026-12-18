@@ -15,6 +15,6 @@
 "2026-12-14":{"n":74,"cube":{"league|epl|":4,"league|laliga|":1,"league|nba|":4,"league|nfl|":5,"match|epl|final":1,"match|laliga|final":4,"match|nba|final":25,"match|ncaam|final":5,"match|nfl|final":7,"match|nhl|final":18}},
 "2026-12-15":{"n":198,"cube":{"league|epl|":1,"league|nba|":4,"league|nfl|":6,"match|efl-cup|final":2,"match|nba|final":80,"match|ncaam|final":20,"match|ncaaw|final":50,"match|nfl|final":12,"match|nhl|final":23}},
 "2026-12-16":{"n":344,"cube":{"league|nba|":5,"league|nfl|":6,"match|efl-cup|final":1,"match|nba|final":15,"match|ncaam|final":94,"match|ncaam|live":20,"match|ncaaw|final":108,"match|ncaaw|live":3,"match|nhl|final":49,"match|nhl|live":15,"match|portugal-cup|final":1,"match|womens-ucl|final":27}},
-"2026-12-17":{"n":377,"cube":{"league|epl|":3,"league|nba|":10,"league|nfl|":8,"match|nba|final":131,"match|ncaam|final":79,"match|ncaaw|final":103,"match|ncaaw|live":10,"match|nhl|final":33}},
-"2026-12-18":{"n":210,"cube":{"league|epl|":1,"league|mls|":2,"league|nba|":3,"league|nfl|":3,"league|ucl|":1,"match|nba|final":26,"match|ncaam|final":56,"match|ncaaw|final":56,"match|ncaaw|live":1,"match|nfl|final":7,"match|nhl|final":54}}
+"2026-12-17":{"n":402,"cube":{"league|epl|":3,"league|nba|":10,"league|nfl|":8,"match|nba|final":131,"match|ncaam|final":83,"match|ncaaw|final":124,"match|ncaaw|live":10,"match|nhl|final":33}},
+"2026-12-18":{"n":245,"cube":{"league|epl|":2,"league|mls|":2,"league|nba|":4,"league|nfl|":6,"league|ucl|":1,"match|nba|final":26,"match|ncaam|final":61,"match|ncaam|live":2,"match|ncaaw|final":67,"match|ncaaw|live":5,"match|nfl|final":7,"match|nhl|final":62}}
 }}
