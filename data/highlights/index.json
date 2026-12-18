@@ -1,12 +1,12 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T23:31:00.344Z",
- "nextSeq": 6543,
- "clips": 6542,
+ "updatedAt": "2026-12-18T02:45:52.791Z",
+ "nextSeq": 6544,
+ "clips": 6543,
  "oldestAt": "2026-11-08T23:01:30.000Z",
  "newestAt": "2026-12-17T23:21:49.000Z",
- "lastSweepAt": "2026-12-17T23:31:00.344Z",
- "sweptCells": 4259,
+ "lastSweepAt": "2026-12-18T02:45:52.791Z",
+ "sweptCells": 4381,
  "cube": {
   "league|afcon|": 1,
   "league|bundesliga|": 1,
@@ -40,7 +40,7 @@
   "match|nhl|live": 102,
   "match|nwsl|final": 5,
   "match|nwsl|live": 4,
-  "match|portugal-cup|final": 1,
+  "match|portugal-cup|final": 2,
   "match|ucl|final": 21,
   "match|uefa-nations|final": 8,
   "match|womens-ucl|final": 57,
@@ -48,6 +48,6 @@
  },
  "months": {
   "2026-11": 3271,
-  "2026-12": 3271
+  "2026-12": 3272
  }
 }
