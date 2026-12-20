@@ -1,11 +1,11 @@
 {
  "version": 1,
- "updatedAt": "2026-12-20T05:41:11.202Z",
+ "updatedAt": "2026-12-20T11:11:26.672Z",
  "nextSeq": 7366,
  "clips": 7365,
  "oldestAt": "2026-11-08T23:01:30.000Z",
  "newestAt": "2026-12-20T05:22:31.000Z",
- "lastSweepAt": "2026-12-20T05:41:11.202Z",
+ "lastSweepAt": "2026-12-20T11:11:26.672Z",
  "sweptCells": 4625,
  "cube": {
   "league|afcon|": 1,
