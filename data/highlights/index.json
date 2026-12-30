@@ -1,11 +1,11 @@
 {
  "version": 1,
- "updatedAt": "2026-12-30T08:05:14.904Z",
- "nextSeq": 9480,
- "clips": 9479,
+ "updatedAt": "2026-12-30T15:59:32.756Z",
+ "nextSeq": 9613,
+ "clips": 9612,
  "oldestAt": "2026-11-08T23:01:30.000Z",
- "newestAt": "2026-12-30T06:21:39.000Z",
- "lastSweepAt": "2026-12-30T08:05:14.904Z",
+ "newestAt": "2026-12-30T15:45:50.000Z",
+ "lastSweepAt": "2026-12-30T15:59:32.734Z",
  "sweptCells": 5845,
  "cube": {
   "league|afcon|": 1,
@@ -14,8 +14,8 @@
   "league|laliga|": 77,
   "league|ligue1|": 2,
   "league|mls|": 39,
-  "league|nba|": 242,
-  "league|nfl|": 281,
+  "league|nba|": 245,
+  "league|nfl|": 285,
   "league|ucl|": 33,
   "match|bundesliga|final": 1,
   "match|concacaf-nations|final": 4,
@@ -29,15 +29,15 @@
   "match|laliga|live": 25,
   "match|league-one|final": 1,
   "match|mls|final": 82,
-  "match|nba|final": 1895,
+  "match|nba|final": 1921,
   "match|nba|live": 111,
-  "match|ncaam|final": 2478,
+  "match|ncaam|final": 2552,
   "match|ncaam|live": 204,
-  "match|ncaaw|final": 1483,
+  "match|ncaaw|final": 1494,
   "match|ncaaw|live": 141,
   "match|nfl|final": 261,
   "match|nfl|live": 15,
-  "match|nhl|final": 1490,
+  "match|nhl|final": 1505,
   "match|nhl|live": 134,
   "match|nwsl|final": 5,
   "match|nwsl|live": 4,
@@ -49,6 +49,6 @@
  },
  "months": {
   "2026-11": 3271,
-  "2026-12": 6208
+  "2026-12": 6341
  }
 }
