@@ -1,4 +1,4 @@
 {"days":{
-"2027-01-01":{"n":95,"cube":{"league|epl|":2,"league|nba|":6,"league|nfl|":4,"match|nba|final":6,"match|nba|live":3,"match|ncaam|final":3,"match|ncaam|live":12,"match|ncaaw|final":38,"match|ncaaw|live":9,"match|nhl|final":5,"match|nhl|live":7}},
-"2027-01-02":{"n":1,"cube":{"league|nba|":1}}
+"2027-01-01":{"n":139,"cube":{"league|epl|":2,"league|nba|":6,"league|nfl|":4,"match|nba|final":12,"match|nba|live":3,"match|ncaam|final":17,"match|ncaam|live":12,"match|ncaaw|final":43,"match|ncaaw|live":9,"match|nhl|final":24,"match|nhl|live":7}},
+"2027-01-02":{"n":55,"cube":{"league|nba|":6,"match|nba|final":35,"match|ncaam|final":11,"match|ncaaw|final":3}}
 }}
